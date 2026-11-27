@@ -84,10 +84,10 @@ def play_game(players, pioche):
 
     while not win:
         for joueur in players:
-            print("C'est au tour du joueur " + str(joueur.get_number()) + " de jouer.")
+            print("C'est au tour du joueur " + str(joueur.get_name()) + " de jouer.")
             # Logique de jeu pour le joueur actuel
             arround_player(joueur, pioche, jeu)
             if len(joueur.get_main()) == 0:
-                print("Le joueur " + str(joueur.get_number()) + " a gagné !")
+                print("Le joueur " + str(joueur.get_name()) + " a gagné !")
                 win = True
                 break

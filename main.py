@@ -1,7 +1,6 @@
 import Execution.startGame as startGame
 import Execution.game as game
-nb_joueur = startGame.startGame()
-joueurs, pioche = startGame.prepareGame(nb_joueur)
+joueurs, pioche = startGame.prepareGame()
 
 game.play_game(joueurs, pioche)
 
