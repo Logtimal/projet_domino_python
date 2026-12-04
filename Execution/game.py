@@ -133,7 +133,7 @@ def play_game(players, pioche):
             else:
                 print("Le joueur " + str(joueur.get_number()) + " passe son tour.")
             if len(joueur.get_main()) == 0:
-                print("Le joueur " + str(joueur.get_number()) + " a gagné !")
+                print("Le joueur " + str(joueur.get_name()) + " a gagné !")
                 win = True
                 winner = joueur
                 break

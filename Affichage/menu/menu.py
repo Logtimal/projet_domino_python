@@ -12,10 +12,8 @@ BOUTONS = [
 ]
 
 
-# Crée le fond du menu : un dégradé du centre vers les bords
 def creer_fond_menu():
 
-    # Dessiné en petit puis agrandi, ce qui lisse le dégradé
     petit = pygame.Surface((LARGEUR // 4, HAUTEUR // 4))
     centre = petit.get_rect().center
     rayon_max = int((centre[0] ** 2 + centre[1] ** 2) ** 0.5) + 1
@@ -27,7 +25,6 @@ def creer_fond_menu():
     return pygame.transform.smoothscale(petit, (LARGEUR, HAUTEUR))
 
 
-# Demande le nombre de joueurs, retourne None si on revient au menu
 def choisir_nb_joueurs(screen, fond, font):
 
     retour = pygame.Rect(0, 520, 300, 60)

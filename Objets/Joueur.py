@@ -2,8 +2,9 @@ import Execution.affichageTextuel as affichageTextuel
 
 
 class Joueur:
-    def __init__(self, number, ordre, pieceForte, pieceFaible, main, score=0):
-        self.number = number
+    def __init__(self, name, ordre, pieceForte, pieceFaible, main):
+        self.number = name
+        self.name = name
         self.ordre = ordre
         self.pieceForte = pieceForte
         self.pieceFaible = pieceFaible
@@ -11,15 +12,18 @@ class Joueur:
 
     # Méthode qui dessine la main du joueur dans le terminal
     def afficher(self):
-        print(f"Joueur {self.number} avec la main :")
+        print(f"{self.name} avec la main :")
         affichageTextuel.afficherMain(self.main)
 
     # Forme courte utilisée par print(joueur) et par l'affichage d'une liste
     def __repr__(self):
-        return f"Joueur {self.number} avec la main: {self.main}"
+        return f"{self.name} avec la main: {self.main}"
 
     def get_number(self):
         return self.number
+
+    def get_name(self):
+        return self.name
 
     def set_ordre(self, num):
         self.ordre = num
@@ -45,7 +49,7 @@ class Joueur:
 
     def str_main(self):
         if not self.main:
-            return f"Main du joueur {self.number}:\n(main vide)"
+            return f"Main de {self.name}:\n(main vide)"
 
         dominos = [str(domino) for domino in self.main]
         indices = [str(index) for index in range(len(dominos))]
@@ -61,7 +65,7 @@ class Joueur:
             index.center(largeur)
             for index, largeur in zip(indices, largeurs)
         )
-        return f"Main du joueur {self.number}:\n{ligne_dominos}\n{ligne_indices}"
+        return f"Main de {self.name}:\n{ligne_dominos}\n{ligne_indices}"
 
     def add_main(self, piece):
         if len(self.main)==0:
