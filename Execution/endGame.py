@@ -40,6 +40,10 @@ def _save_scores(scores):
             score_file.write(f"{player_number} {total_points}\n")
 
 
+def load_scores():
+    return _load_scores()
+
+
 def endGame(players, winner):
     if not any(player is winner for player in players):
         raise ValueError("Le joueur gagnant doit faire partie de la partie.")
@@ -63,3 +67,5 @@ def endGame(players, winner):
     print("Scores cumulés :")
     for number, total_points in sorted(scores.items()):
         print(f"  Joueur {number} : {total_points} points")
+
+    return points_gagnes, scores
