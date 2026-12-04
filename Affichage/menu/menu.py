@@ -8,7 +8,6 @@ from constantes import LARGEUR, HAUTEUR, FOND_BORDS, FOND_CENTRE, OR_LAITON
 
 BOUTONS = [
     "Nouvelle partie",
-    "Enregistrer",
     "Importer",
     "Quitter",
 ]

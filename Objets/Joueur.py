@@ -18,7 +18,7 @@ class Joueur:
 
     # Forme courte utilisée par print(joueur) et par l'affichage d'une liste
     def __repr__(self):
-        return f"{self.name} avec la main: {self.main}"
+        return f"{self.name} voici votre main: {self.main}"
 
     def get_number(self):
         return self.number

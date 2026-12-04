@@ -115,28 +115,35 @@ def play_game(players, pioche):
     win = False
     winner = None
     jeu = []
+    tour = 0
 
     while not win:
-        for joueur in players:
-            if is_blocked(players, jeu, pioche):
-                gagnants = blocked_winners(players)
-                numeros = ", ".join(str(j.get_number()) for j in gagnants)
-                print("Partie bloquée. Gagnant(s) avec le moins de points : joueur " + numeros)
-                if len(gagnants) == 1:
-                    winner = gagnants[0]
-                win = True
-                break
-            if(can_play(joueur, jeu, pioche)):
-                print("C'est au tour du joueur " + str(joueur.get_number()) + " de jouer.")
-                # Logique de jeu pour le joueur actuel
-                arround_player(joueur, pioche, jeu)
-            else:
-                print("Le joueur " + str(joueur.get_number()) + " passe son tour.")
-            if len(joueur.get_main()) == 0:
-                print("Le joueur " + str(joueur.get_name()) + " a gagné !")
-                win = True
-                winner = joueur
-                break
+        for i in players:
+            if i.get_ordre()==tour%2:
+                joueur=i
+        if is_blocked(players, jeu, pioche):
+            gagnants = blocked_winners(players)
+            numeros = ", ".join(str(j.get_name()) for j in gagnants)
+            print("Partie bloquée. Gagnant(s) avec le moins de points : joueur " + numeros)
+            if len(gagnants) == 1:
+                winner = gagnants[0]
+            win = True
+            break
+
+        if(can_play(joueur, jeu, pioche)):
+            print("C'est au tour de " + str(joueur.get_name()) + " de jouer.")
+            # Logique de jeu pour le joueur actuel
+            arround_player(joueur, pioche, jeu)
+        else:
+            print(str(joueur.get_name()) + " passe son tour.")
+
+        if len(joueur.get_main()) == 0:
+            print(str(joueur.get_name()) + " a gagné !")
+            win = True
+            winner = joueur
+            break
 
         if win and winner is not None:
             endGame.endGame(players, winner)
+
+        tour+=1
