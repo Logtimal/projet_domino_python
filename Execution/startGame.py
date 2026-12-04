@@ -5,13 +5,14 @@ import Objets.Joueur as Joueur
 
 
 # Fonction qui build la main des joueurs
-def prepareMainJoueur():
+def prepareMainJoueur(nb_joueurs=2, demander_noms=False):
     piocheGlob = pioche.buildPioche()
     joueurs = []
-    for i in range(2):
+    for i in range(nb_joueurs):
         joueurs.append(Joueur.Joueur(i + 1, i, [], [], []))
-        print("Joueur " + str(i) + ", quel est votre nom ? ")
-        joueurs[i].name=str(input())
+        if demander_noms:
+            print("Joueur " + str(i + 1) + ", quel est votre nom ? ")
+            joueurs[i].name=str(input())
         for j in range(7):
             piece = pioche.drawDomino(piocheGlob)
             joueurs[i].add_main(piece)
@@ -24,8 +25,8 @@ def prepareMainJoueur():
     
 
 # Fonction qui détermine l'ordre de jeu
-def prepareGame():
-    joueurs, piocheGlob = prepareMainJoueur()
+def prepareGame(nb_joueurs=2, demander_noms=False):
+    joueurs, piocheGlob = prepareMainJoueur(nb_joueurs, demander_noms)
     if (joueurs[0].pieceForte.__lt__(joueurs[1].pieceForte)) :
         joueurs[1].set_ordre(0)
         joueurs[0].set_ordre(1)

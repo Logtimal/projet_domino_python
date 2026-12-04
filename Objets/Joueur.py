@@ -3,6 +3,7 @@ import Execution.affichageTextuel as affichageTextuel
 
 class Joueur:
     def __init__(self, name, ordre, pieceForte, pieceFaible, main):
+        self.number = name
         self.name = name
         self.ordre = ordre
         self.pieceForte = pieceForte
@@ -17,6 +18,9 @@ class Joueur:
     # Forme courte utilisée par print(joueur) et par l'affichage d'une liste
     def __repr__(self):
         return f"{self.name} voici votre main: {self.main}"
+
+    def get_number(self):
+        return self.number
 
     def get_name(self):
         return self.name

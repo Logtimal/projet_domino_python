@@ -1,9 +1,11 @@
-import Execution.startGame as startGame
-import Execution.game as game
-joueurs, pioche = startGame.prepareGame()
+import os
+import sys
 
-game.play_game(joueurs, pioche)
+# Les fichiers du dossier Affichage s'importent entre eux depuis ce dossier
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "Affichage"))
 
-# Affichage de la main de chaque joueur
-for joueur in joueurs:
-    joueur.afficher()
+from menu.menu import start_menu
+
+
+if __name__ == "__main__":
+    start_menu()

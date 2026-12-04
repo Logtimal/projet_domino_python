@@ -1,47 +1,93 @@
 import pygame
 import sys
 from jeuPrincipal.ecranPrincipal import ecran_principal
+from bouton import dessiner_bouton
+from constantes import LARGEUR, HAUTEUR, FOND_BORDS, FOND_CENTRE, OR_LAITON
 
-WHITE = (255,255,255)
-LIGHT = (170,170,170)
-DARK = (100,100,100)
-BG = (60,25,60)
-
-# Textes des boutons du menu, de haut en bas
 BOUTONS = [
-    "Nouvelle partie avec talon",
-    "Nouvelle partie sans talon (sans pioche)",
+    "Nouvelle partie",
     "Enregistrer",
     "Importer",
     "Quitter",
 ]
 
 
+def creer_fond_menu():
+
+    petit = pygame.Surface((LARGEUR // 4, HAUTEUR // 4))
+    centre = petit.get_rect().center
+    rayon_max = int((centre[0] ** 2 + centre[1] ** 2) ** 0.5) + 1
+
+    for rayon in range(rayon_max, 0, -1):
+        couleur = pygame.Color(*FOND_CENTRE).lerp(FOND_BORDS, rayon / rayon_max)
+        pygame.draw.circle(petit, couleur, centre, rayon)
+
+    return pygame.transform.smoothscale(petit, (LARGEUR, HAUTEUR))
+
+
+def choisir_nb_joueurs(screen, fond, font):
+
+    retour = pygame.Rect(0, 520, 300, 60)
+    retour.centerx = LARGEUR // 2
+
+    while True:
+
+        screen.blit(fond, (0, 0))
+        mouse = pygame.mouse.get_pos()
+
+        question = font.render("Combien de joueurs vont jouer ?", True, OR_LAITON)
+        screen.blit(question, question.get_rect(center=(LARGEUR // 2, 260)))
+
+        boutons = {}
+        for nombre in range(1, 5):
+            button = pygame.Rect(LARGEUR // 2 - 230 + (nombre - 1) * 120, 340, 100, 100)
+            dessiner_bouton(screen, button, str(nombre), font, mouse)
+            boutons[nombre] = button
+
+        dessiner_bouton(screen, retour, "Retour", font, mouse)
+
+        for event in pygame.event.get():
+
+            if event.type == pygame.QUIT:
+                pygame.quit()
+                sys.exit()
+
+            if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+
+                for nombre, button in boutons.items():
+                    if button.collidepoint(event.pos):
+                        return nombre
+
+                if retour.collidepoint(event.pos):
+                    return None
+
+        pygame.display.update()
+
+
 def start_menu():
 
     pygame.init()
 
-    screen = pygame.display.set_mode((720, 720))
+    screen = pygame.display.set_mode((LARGEUR, HAUTEUR))
     pygame.display.set_caption("Domino")
 
     font = pygame.font.SysFont("Corbel", 32)
-    title_font = pygame.font.SysFont("Corbel", 110, bold=True)
+    title_font = pygame.font.SysFont("Corbel", 130, bold=True)
+    fond = creer_fond_menu()
 
     while True:
 
-        screen.fill(BG)
+        screen.blit(fond, (0, 0))
         mouse = pygame.mouse.get_pos()
 
-        title_text = title_font.render("Domino", True, WHITE)
-        screen.blit(title_text, title_text.get_rect(center=(360, 130)))
+        title_text = title_font.render("Domino", True, OR_LAITON)
+        screen.blit(title_text, title_text.get_rect(center=(LARGEUR // 2, 140)))
 
         boutons = {}
         for i, texte in enumerate(BOUTONS):
-            button = pygame.Rect(60, 260 + i * 80, 600, 55)
-            pygame.draw.rect(screen, LIGHT if button.collidepoint(mouse) else DARK, button)
-
-            button_text = font.render(texte, True, WHITE)
-            screen.blit(button_text, button_text.get_rect(center=button.center))
+            button = pygame.Rect(0, 270 + i * 85, 600, 60)
+            button.centerx = LARGEUR // 2
+            dessiner_bouton(screen, button, texte, font, mouse)
 
             boutons[texte] = button
 
@@ -53,15 +99,13 @@ def start_menu():
 
             if event.type == pygame.MOUSEBUTTONDOWN:
 
-                # Les deux boutons "Nouvelle partie" ouvrent l'écran de jeu
-                if (boutons["Nouvelle partie avec talon"].collidepoint(event.pos)
-                        or boutons["Nouvelle partie sans talon (sans pioche)"].collidepoint(event.pos)):
-                    ecran_principal()
-                    # De retour au menu, on remet la fenêtre à la taille du menu
-                    screen = pygame.display.set_mode((720, 720))
+                if boutons["Nouvelle partie"].collidepoint(event.pos):
+                    nb_joueurs = choisir_nb_joueurs(screen, fond, font)
+                    if nb_joueurs is not None:
+                        ecran_principal(nb_joueurs)
 
                 # "Enregistrer" et "Importer" ne font rien pour l'instant
-                if boutons["Quitter"].collidepoint(event.pos):
+                elif boutons["Quitter"].collidepoint(event.pos):
                     pygame.quit()
                     sys.exit()
 
