@@ -5,28 +5,33 @@ import Objets.Joueur as Joueur
 
 
 # Fonction qui build la main des joueurs
-def prepareMainJoueur(nb_joueurs=2, demander_noms=False):
+def prepareMainJoueur(nb_joueurs=2, joueurs=None):
     piocheGlob = pioche.buildPioche()
-    joueurs = []
-    for i in range(nb_joueurs):
-        joueurs.append(Joueur.Joueur(i + 1, i, [], [], []))
-        if demander_noms:
+    if joueurs is None:
+        joueurs = []
+        for i in range(nb_joueurs):
+            joueurs.append(Joueur.Joueur(i + 1, i, [], [], []))
             print("Joueur " + str(i + 1) + ", quel est votre nom ? ")
-            joueurs[i].name=str(input())
-        for j in range(7):
+            joueurs[i].name = str(input())
+    else:
+        for joueur in joueurs:
+            joueur.get_main().clear()
+
+    for joueur in joueurs:
+        for _ in range(7):
             piece = pioche.drawDomino(piocheGlob)
-            joueurs[i].add_main(piece)
-            if piece.__gt__(joueurs[i].pieceForte):
-                joueurs[i].set_pieceForte(piece)
-            if piece.__lt__(joueurs[i].pieceFaible):
-                joueurs[i].set_pieceFaible(piece)
+            joueur.add_main(piece)
+            if piece.__gt__(joueur.get_pieceForte()):
+                joueur.set_pieceForte(piece)
+            if piece.__lt__(joueur.get_pieceFaible()):
+                joueur.set_pieceFaible(piece)
 
     return joueurs, piocheGlob
     
 
 # Fonction qui détermine l'ordre de jeu
-def prepareGame(nb_joueurs=2, demander_noms=False):
-    joueurs, piocheGlob = prepareMainJoueur(nb_joueurs, demander_noms)
+def prepareGame(nb_joueurs=2, joueurs=None):
+    joueurs, piocheGlob = prepareMainJoueur(nb_joueurs, joueurs)
     if (joueurs[0].pieceForte.__lt__(joueurs[1].pieceForte)) :
         joueurs[1].set_ordre(1)
         joueurs[0].set_ordre(2)

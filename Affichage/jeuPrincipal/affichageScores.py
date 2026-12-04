@@ -10,6 +10,7 @@ ECHELLE_DOMINO = 0.27
 
 BOUTON_MANCHE = pygame.Rect(LARGEUR // 2 - 270, PANNEAU.bottom - 60, 260, 45)
 BOUTON_MENU = pygame.Rect(LARGEUR // 2 + 10, PANNEAU.bottom - 60, 260, 45)
+BOUTON_ENREGISTRER = pygame.Rect(LARGEUR // 2 + 10, PANNEAU.bottom - 60, 260, 45)
 
 COLONNES = [PANNEAU.left + decalage for decalage in (30, 180, 310, 510, 640)]
 ENTETES = ["Joueur", "Avait", "Gagné", "Total", "Dominos restants"]
@@ -50,8 +51,16 @@ def afficher_scores(screen, partie, font, mouse):
 
         afficher_restants(screen, joueur, font, y)
 
-    dessiner_bouton(screen, BOUTON_MANCHE, "Manche suivante", font, mouse)
-    dessiner_bouton(screen, BOUTON_MENU, "Retour au menu", font, mouse)
+    texte_manche = (
+        "Partie terminée"
+        if partie.match_terminee
+        else "Manche suivante"
+    )
+    dessiner_bouton(screen, BOUTON_MANCHE, texte_manche, font, mouse)
+    if partie.match_terminee:
+        dessiner_bouton(screen, BOUTON_MENU, "Retour au menu", font, mouse)
+    else:
+        dessiner_bouton(screen, BOUTON_ENREGISTRER, "Enregistrer la partie", font, mouse)
 
 
 def afficher_restants(screen, joueur, font, y):

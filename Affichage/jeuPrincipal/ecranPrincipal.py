@@ -1,9 +1,15 @@
 import os
+from Execution.SaveGame import save_game
 import pygame
 import sys
 from jeuPrincipal.affichagePlateau import afficher_plateau
 from jeuPrincipal.affichageMain import afficher_main, placer_main
-from jeuPrincipal.affichageScores import afficher_scores, BOUTON_MANCHE, BOUTON_MENU
+from jeuPrincipal.affichageScores import (
+    afficher_scores,
+    BOUTON_MANCHE,
+    BOUTON_MENU,
+    BOUTON_ENREGISTRER as BOUTON_ENREGISTRER_SCORE,
+)
 from jeuPrincipal.partie import Partie
 from bouton import dessiner_cadre, dessiner_bouton
 from constantes import LARGEUR, HAUTEUR, FOND_CENTRE, OR_LAITON
@@ -112,7 +118,7 @@ def cliquer_partie(partie, position):
             return
 
 
-def ecran_principal(nb_joueurs):
+def ecran_principal(nb_joueurs, partie=None):
 
     screen = pygame.display.set_mode((LARGEUR, HAUTEUR))
 
@@ -121,7 +127,8 @@ def ecran_principal(nb_joueurs):
 
     font = pygame.font.SysFont("Corbel", 28)
     bulle_ouverte = False
-    partie = Partie(nb_joueurs)
+    if partie is None:
+        partie = Partie(nb_joueurs)
 
     while True:
 
@@ -139,17 +146,38 @@ def ecran_principal(nb_joueurs):
                     bulle_ouverte = not bulle_ouverte
 
                 elif bulle_ouverte and BOUTON_ENREGISTRER.collidepoint(event.pos):
-                    # TODO : sauvegarder la partie avant de retourner au menu
-                    return
+                    try:
+                        save_game(partie)
+                    except OSError as exc:
+                        partie.message = f"Échec de la sauvegarde : {exc}"
+                    else:
+                        return
 
                 elif bulle_ouverte and BOUTON_QUITTER.collidepoint(event.pos):
                     return
 
                 elif partie.terminee and BOUTON_MANCHE.collidepoint(event.pos):
-                    partie = Partie(nb_joueurs)
-                    bulle_ouverte = False
+                    if not partie.match_terminee:
+                        partie = Partie(nb_joueurs, joueurs=partie.joueurs)
+                        bulle_ouverte = False
 
-                elif partie.terminee and BOUTON_MENU.collidepoint(event.pos):
+                elif (
+                    partie.terminee
+                    and not partie.match_terminee
+                    and BOUTON_ENREGISTRER_SCORE.collidepoint(event.pos)
+                ):
+                    try:
+                        save_game(partie)
+                    except OSError as exc:
+                        partie.message = f"Échec de la sauvegarde : {exc}"
+                    else:
+                        return
+
+                elif (
+                    partie.terminee
+                    and partie.match_terminee
+                    and BOUTON_MENU.collidepoint(event.pos)
+                ):
                     return
 
                 elif not (bulle_ouverte and BULLE.collidepoint(event.pos)):

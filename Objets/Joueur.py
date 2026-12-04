@@ -2,13 +2,14 @@ import Execution.affichageTextuel as affichageTextuel
 
 
 class Joueur:
-    def __init__(self, name, ordre, pieceForte, pieceFaible, main):
+    def __init__(self, name, ordre, pieceForte, pieceFaible, main, score=0):
         self.number = name
         self.name = name
         self.ordre = ordre
         self.pieceForte = pieceForte
         self.pieceFaible = pieceFaible
         self.main = main
+        self.score = score
 
     # Méthode qui dessine la main du joueur dans le terminal
     def afficher(self):
@@ -46,6 +47,11 @@ class Joueur:
     def set_pieceFaible(self, piece):
         self.pieceFaible = piece
 
+    def get_score(self):
+        return self.score
+
+    def set_score(self, score):
+        self.score = score
 
     def str_main(self):
         if not self.main:
