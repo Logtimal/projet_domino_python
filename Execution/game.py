@@ -1,6 +1,11 @@
-import Execution.affichageTextuel as affichageTextuel
+import random
+import Execution.ia as ia
 from Execution.pioche import drawDomino
-import Execution.endGame as endGame
+
+# Résultats possibles de jouer_domino
+POSE = "pose"
+CHOISIR_COTE = "choisir_cote"
+IMPOSSIBLE = "impossible"
 
 # Indique si le joueur a au moins un domino qu'il peut poser
 def has_playable(joueur, jeu):
@@ -56,94 +61,58 @@ def verify_left(domino_choisi, jeu):
         return True, True
     return False, False
 
-def arround_player(player, pioche, jeu):
-    print("Voici le jeu actuel: ")
-    print("  ".join(str(domino) for domino in jeu))    
-    print(player.afficher())
-    print("Choisissez un domino à jouer (entrez l'index affiché dessous) ou -1 pour piocher :")
-    while True:
-        try:
-            index = int(input())
-        except ValueError:
-            print("Veuillez entrer un nombre.")
-            continue
+# ---------- Déroulement d'une partie, utilisé par l'interface ----------
 
-        if index == -1:
-            if not can_draw(player, jeu, pioche):
-                print("Vous ne pouvez piocher que si vous ne pouvez pas jouer.")
-                continue
-            player.add_main(drawDomino(pioche))
-            if can_play(player, jeu, pioche):
-                arround_player(player, pioche, jeu)
-            else:
-                print("La pioche est vide, vous passez votre tour.")
-            return
-        if 0 <= index < len(player.get_main()):
-            break
-        print(
-            f"Index invalide. Entrez un index entre 0 et "
-            f"{len(player.get_main()) - 1}, ou -1 pour piocher."
-        )
+# Le joueur dont c'est le tour (tour = 0, 1, 2... quel que soit le nombre de joueurs)
+def joueur_au_tour(players, tour):
+    ordonnes = sorted(players, key=lambda joueur: joueur.get_ordre())
+    return ordonnes[tour % len(ordonnes)]
 
-    domino_choisi = player.get_main()[index]
-    if(len(jeu) == 0):
-        add_domino_to_game(jeu, domino_choisi, player, first=True)
-    else:
-        right_valid, right_invert = verify_right(domino_choisi, jeu)
-        left_valid, left_invert = verify_left(domino_choisi, jeu)
-        if right_valid and left_valid:
-            print("Le domino choisi peut être joué à gauche ou à droite. Où voulez-vous le jouer ? (gauche/droite)")
-            while True:
-                choix = input().lower()
-                if choix == "gauche":
-                    add_domino_to_game(jeu, domino_choisi, player, True, right_invert)
-                    break
-                elif choix == "droite":
-                    add_domino_to_game(jeu, domino_choisi, player, False, left_invert)
-                    break
-                else:
-                    print("Veuillez entrer 'gauche' ou 'droite'.")
-        elif right_valid:
-            add_domino_to_game(jeu, domino_choisi, player, True, right_invert)
-        elif left_valid:
-            add_domino_to_game(jeu, domino_choisi, player, False, left_invert)
-        else:
-            print("Le domino choisi ne peut pas être joué. Veuillez réessayer.")
-            arround_player(player, pioche, jeu)
+# Côtés où le domino peut aller : {True (gauche) ou False (droite): faut-il l'inverser}
+def coups_possibles(domino, jeu):
+    if len(jeu) == 0:
+        return {True: False}
+    coups = {}
+    for first, verifier in ((True, verify_right), (False, verify_left)):
+        valide, inverser = verifier(domino, jeu)
+        if valide:
+            coups[first] = inverser
+    return coups
 
-def play_game(players, pioche):
-    win = False
-    winner = None
-    jeu = []
-    tour = 0
+# Pose le domino. first vaut None tant que le joueur n'a pas choisi de côté
+def jouer_domino(joueur, jeu, domino, first=None):
+    coups = coups_possibles(domino, jeu)
+    if first is None:
+        if len(coups) == 2:
+            return CHOISIR_COTE
+        first = next(iter(coups), None)
+    if first not in coups:
+        return IMPOSSIBLE
+    add_domino_to_game(jeu, domino, joueur, first, coups[first])
+    return POSE
 
-    while not win:
-        for i in players:
-            if i.get_ordre()==tour%2:
-                joueur=i
-        if is_blocked(players, jeu, pioche):
-            gagnants = blocked_winners(players)
-            numeros = ", ".join(str(j.get_name()) for j in gagnants)
-            print("Partie bloquée. Gagnant(s) avec le moins de points : joueur " + numeros)
-            if len(gagnants) == 1:
-                winner = gagnants[0]
-            win = True
-            break
+# Retourne le domino pioché, ou None si le joueur n'a pas le droit de piocher
+def piocher(joueur, jeu, pioche):
+    if not can_draw(joueur, jeu, pioche):
+        return None
+    domino = drawDomino(pioche)
+    joueur.add_main(domino)
+    return domino
 
-        if(can_play(joueur, jeu, pioche)):
-            print("C'est au tour de " + str(joueur.get_name()) + " de jouer.")
-            # Logique de jeu pour le joueur actuel
-            arround_player(joueur, pioche, jeu)
-        else:
-            print(str(joueur.get_name()) + " passe son tour.")
+# Une action de l'IA : elle pose un domino (retourne None) ou pioche (retourne le domino)
+def jouer_ia(joueur, jeu, pioche):
+    domino = ia.choisir_domino_facile(joueur.get_main(), lambda d: coups_possibles(d, jeu))
+    if domino is None:
+        return piocher(joueur, jeu, pioche)
+    if jouer_domino(joueur, jeu, domino) == CHOISIR_COTE:
+        jouer_domino(joueur, jeu, domino, random.choice((True, False)))
+    return None
 
+# None si la partie continue, sinon la liste des gagnants (plusieurs si égalité)
+def fin_de_partie(players, jeu, pioche):
+    for joueur in players:
         if len(joueur.get_main()) == 0:
-            print(str(joueur.get_name()) + " a gagné !")
-            win = True
-            winner = joueur
-            break
-
-        if win and winner is not None:
-            endGame.endGame(players, winner)
-
-        tour+=1
+            return [joueur]
+    if is_blocked(players, jeu, pioche):
+        return blocked_winners(players)
+    return None

@@ -24,6 +24,7 @@ BOUTON_FIN = pygame.Rect(LARGEUR // 2 + 10, 560, 220, 40)
 BOUTON_PIOCHER = pygame.Rect(1155, 640, 150, 55)
 
 CENTRE_TEXTE = 880
+DELAI_IA = 1000
 
 
 def dessiner_fleche(screen, bulle_ouverte, mouse):
@@ -68,7 +69,8 @@ def dessiner_partie(screen, partie, font, mouse):
     joueur = partie.joueur_courant()
 
     if not partie.terminee:
-        dessiner_texte(screen, f"Au tour du joueur {joueur.get_number()}", font, (CENTRE_TEXTE, 35))
+        suffixe = " (IA)" if partie.est_ia(joueur) else ""
+        dessiner_texte(screen, f"Au tour de {joueur.get_name()}{suffixe}", font, (CENTRE_TEXTE, 35))
     dessiner_texte(screen, partie.message, font, (CENTRE_TEXTE, 70))
 
     if partie.terminee:
@@ -76,10 +78,16 @@ def dessiner_partie(screen, partie, font, mouse):
         afficher_scores(screen, partie, font, mouse)
         return
 
-    if len(partie.plateau) == 0:
-        dessiner_texte(screen, "Clique sur un domino pour commencer", font, ZONE_PLATEAU.center)
-    else:
+    if len(partie.plateau) > 0:
         afficher_plateau(screen, partie.plateau, ZONE_PLATEAU)
+    elif not partie.est_ia(joueur):
+        dessiner_texte(screen, "Clique sur un domino pour commencer", font, ZONE_PLATEAU.center)
+
+    # La main de l'IA reste cachée
+    if partie.est_ia(joueur):
+        texte = f"L'IA réfléchit... ({len(joueur.get_main())} dominos en main)"
+        dessiner_texte(screen, texte, font, ZONE_MAIN.center)
+        return
 
     afficher_main(screen, joueur.get_main(), ZONE_MAIN, mouse, partie.est_jouable, partie.en_attente)
 
@@ -92,6 +100,9 @@ def dessiner_partie(screen, partie, font, mouse):
 
 
 def cliquer_partie(partie, position):
+
+    if partie.est_ia(partie.joueur_courant()):
+        return
 
     if partie.en_attente is not None:
         if BOUTON_DEBUT.collidepoint(position):
@@ -112,7 +123,7 @@ def cliquer_partie(partie, position):
             return
 
 
-def ecran_principal(nb_joueurs):
+def ecran_principal(types, noms):
 
     screen = pygame.display.set_mode((LARGEUR, HAUTEUR))
 
@@ -121,7 +132,8 @@ def ecran_principal(nb_joueurs):
 
     font = pygame.font.SysFont("Corbel", 28)
     bulle_ouverte = False
-    partie = Partie(nb_joueurs)
+    partie = Partie(types, noms)
+    derniere_action = pygame.time.get_ticks()
 
     while True:
 
@@ -146,14 +158,21 @@ def ecran_principal(nb_joueurs):
                     return
 
                 elif partie.terminee and BOUTON_MANCHE.collidepoint(event.pos):
-                    partie = Partie(nb_joueurs)
+                    partie = Partie(types, noms)
                     bulle_ouverte = False
+                    derniere_action = pygame.time.get_ticks()
 
                 elif partie.terminee and BOUTON_MENU.collidepoint(event.pos):
                     return
 
                 elif not (bulle_ouverte and BULLE.collidepoint(event.pos)):
                     cliquer_partie(partie, event.pos)
+                    derniere_action = pygame.time.get_ticks()
+
+        if (not partie.terminee and not bulle_ouverte and partie.est_ia(partie.joueur_courant())
+                and pygame.time.get_ticks() - derniere_action >= DELAI_IA):
+            partie.jouer_ia()
+            derniere_action = pygame.time.get_ticks()
 
         screen.blit(fond, (0, 0))
         dessiner_partie(screen, partie, font, mouse)

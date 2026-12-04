@@ -11,7 +11,7 @@ ECHELLE_DOMINO = 0.27
 BOUTON_MANCHE = pygame.Rect(LARGEUR // 2 - 270, PANNEAU.bottom - 60, 260, 45)
 BOUTON_MENU = pygame.Rect(LARGEUR // 2 + 10, PANNEAU.bottom - 60, 260, 45)
 
-COLONNES = [PANNEAU.left + decalage for decalage in (30, 180, 310, 510, 640)]
+COLONNES = [PANNEAU.left + decalage for decalage in (30, 280, 390, 510, 640)]
 ENTETES = ["Joueur", "Avait", "Gagné", "Total", "Dominos restants"]
 
 
@@ -28,7 +28,7 @@ def afficher_scores(screen, partie, font, mouse):
     if partie.gagnant is None:
         titre = "Égalité : personne ne marque de points"
     else:
-        titre = (f"Le joueur {partie.gagnant.get_number()} gagne {partie.points_gagnes} points "
+        titre = (f"{partie.gagnant.get_name()} gagne {partie.points_gagnes} points "
                  "(les points restant chez les autres)")
     ecrire(screen, titre, font, (COLONNES[0], PANNEAU.top + 26))
 
@@ -44,7 +44,7 @@ def afficher_scores(screen, partie, font, mouse):
 
         couleur = CYAN_LUNAIRE if joueur is partie.gagnant else OR_LAITON
 
-        valeurs = [f"Joueur {joueur.get_number()}", f"{total - gain} pts", f"+ {gain} pts", f"{total} pts"]
+        valeurs = [joueur.get_name(), f"{total - gain} pts", f"+ {gain} pts", f"{total} pts"]
         for x, valeur in zip(COLONNES, valeurs):
             ecrire(screen, valeur, font, (x, y), couleur)
 

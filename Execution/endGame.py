@@ -61,11 +61,4 @@ def endGame(players, winner):
     scores[player_number] = score_total
     _save_scores(scores)
 
-    print(f"Le joueur {player_number} a gagné la partie !")
-    print(f"Points gagnés pendant cette partie : {points_gagnes}")
-    print(f"Score cumulé : {score_total} points")
-    print("Scores cumulés :")
-    for number, total_points in sorted(scores.items()):
-        print(f"  Joueur {number} : {total_points} points")
-
     return points_gagnes, scores
