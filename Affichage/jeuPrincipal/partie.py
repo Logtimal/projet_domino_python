@@ -1,14 +1,19 @@
 import Execution.game as game
 import Execution.startGame as startGame
 import Execution.endGame as endGame
+from Objets.Domino import Domino
+from Objets.Joueur import Joueur
+import Execution.ia as ia
 
 
 # État d'une partie à l'écran. Les règles et les tours viennent de Execution.game
 class Partie:
 
     # types : un élément par joueur (joueur 1 en premier), humain ou IA
-    def __init__(self, types, noms=None):
-        self.joueurs, self.pioche = startGame.prepareGame(len(types), types=types, noms=noms)
+    # joueurs : ceux de la manche précédente (manche suivante)
+    def __init__(self, types=None, noms=None, joueurs=None):
+        nb_joueurs = len(joueurs if joueurs is not None else types)
+        self.joueurs, self.pioche = startGame.prepareGame(nb_joueurs, types=types, noms=noms, joueurs=joueurs)
         self.plateau = []
         self.tour = 0
         self.en_attente = None
@@ -16,7 +21,88 @@ class Partie:
         self.message = ""
         self.gagnant = None
         self.points_gagnes = 0
-        self.scores = {}
+        self.scores = {joueur.get_number(): joueur.get_score() for joueur in self.joueurs}
+
+    @classmethod
+    def from_save(cls, donnees):
+        def domino_from_data(valeurs):
+            if valeurs is None:
+                return None
+            if (
+                not isinstance(valeurs, list)
+                or len(valeurs) != 2
+                or not all(isinstance(valeur, int) for valeur in valeurs)
+            ):
+                raise ValueError("Domino invalide dans la sauvegarde.")
+            return Domino(*valeurs)
+
+        try:
+            joueurs = []
+            for donnees_joueur in donnees["joueurs"]:
+                main = [
+                    domino_from_data(valeurs)
+                    for valeurs in donnees_joueur["main"]
+                ]
+                joueur = Joueur(
+                    donnees_joueur["numero"],
+                    donnees_joueur["ordre"],
+                    domino_from_data(donnees_joueur["pieceForte"]),
+                    domino_from_data(donnees_joueur["pieceFaible"]),
+                    main,
+                    donnees_joueur["score"],
+                )
+                joueur.name = donnees_joueur["name"]
+                joueur.type = donnees_joueur.get("type", ia.HUMAIN)
+                joueurs.append(joueur)
+
+            if not joueurs or not 0 <= donnees["tour"] < len(joueurs):
+                raise ValueError("Tour invalide dans la sauvegarde.")
+
+            partie = cls.__new__(cls)
+            partie.joueurs = joueurs
+            partie.plateau = [
+                domino_from_data(valeurs) for valeurs in donnees["plateau"]
+            ]
+            partie.pioche = [
+                domino_from_data(valeurs) for valeurs in donnees["pioche"]
+            ]
+            partie.tour = donnees["tour"]
+            partie.en_attente = None
+            valeurs_attente = donnees["en_attente"]
+            if valeurs_attente is not None:
+                partie.en_attente = next(
+                    (
+                        domino
+                        for domino in partie.joueur_courant().get_main()
+                        if [domino.value1, domino.value2] == valeurs_attente
+                    ),
+                    None,
+                )
+                if partie.en_attente is None:
+                    raise ValueError("Domino en attente absent de la main.")
+            partie.terminee = donnees["partie_terminee"]
+            partie.message = donnees["message"]
+            numero_gagnant = donnees["gagnant"]
+            partie.gagnant = next(
+                (
+                    joueur
+                    for joueur in joueurs
+                    if joueur.get_number() == numero_gagnant
+                ),
+                None,
+            )
+            partie.points_gagnes = donnees["points_gagnes"]
+            partie.scores = {
+                joueur.get_number(): joueur.get_score() for joueur in joueurs
+            }
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError("La sauvegarde de la partie est invalide.") from exc
+
+        return partie
+
+    @property
+    def match_terminee(self):
+        return any(joueur.get_score() >= 100 for joueur in self.joueurs)
 
     def terminer(self, gagnant, message):
         self.terminee = True
@@ -24,9 +110,11 @@ class Partie:
         self.gagnant = gagnant
 
         if gagnant is None:
-            self.scores = endGame.load_scores()
+            self.scores = {joueur.get_number(): joueur.get_score() for joueur in self.joueurs}
         else:
             self.points_gagnes, self.scores = endGame.endGame(self.joueurs, gagnant)
+            if self.match_terminee:
+                self.message += f" {gagnant.get_name()} atteint 100 points et gagne la partie."
 
     def joueur_courant(self):
         return game.joueur_au_tour(self.joueurs, self.tour)

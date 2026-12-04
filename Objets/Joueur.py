@@ -2,13 +2,14 @@ import Execution.ia as ia
 
 
 class Joueur:
-    def __init__(self, name, ordre, pieceForte, pieceFaible, main):
+    def __init__(self, name, ordre, pieceForte, pieceFaible, main, score=0):
         self.number = name
         self.name = f"Joueur {name}"
         self.ordre = ordre
         self.pieceForte = pieceForte
         self.pieceFaible = pieceFaible
         self.main = main
+        self.score = score
         self.type = ia.HUMAIN
 
     def est_ia(self):
@@ -50,6 +51,11 @@ class Joueur:
     def set_pieceFaible(self, piece):
         self.pieceFaible = piece
 
+    def get_score(self):
+        return self.score
+
+    def set_score(self, score):
+        self.score = score
 
     def add_main(self, piece):
         if len(self.main)==0:
