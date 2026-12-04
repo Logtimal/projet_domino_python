@@ -2,16 +2,36 @@ import Execution.affichageTextuel as affichageTextuel
 from Execution.pioche import drawDomino
 import Execution.endGame as endGame
 
-def can_play(joueur, jeu, pioche):
+# Indique si le joueur a au moins un domino qu'il peut poser
+def has_playable(joueur, jeu):
     if len(jeu) == 0:
         return True
     for domino in joueur.get_main():
         if (domino.value1 == jeu[0].value1 or domino.value2 == jeu[0].value1 or
             domino.value1 == jeu[-1].value2 or domino.value2 == jeu[-1].value2):
             return True
-    if len(pioche) > 0:
-        return True
     return False
+
+# On ne pioche que si on ne peut pas jouer
+def can_draw(joueur, jeu, pioche):
+    return len(pioche) > 0 and not has_playable(joueur, jeu)
+
+# Le joueur peut agir s'il peut poser un domino ou piocher
+def can_play(joueur, jeu, pioche):
+    return has_playable(joueur, jeu) or len(pioche) > 0
+
+# La partie est bloquée quand plus personne ne peut jouer ni piocher
+def is_blocked(players, jeu, pioche):
+    return not any(can_play(joueur, jeu, pioche) for joueur in players)
+
+# Nombre de points restant dans la main d'un joueur
+def count_points(joueur):
+    return sum(domino.value1 + domino.value2 for domino in joueur.get_main())
+
+# Partie bloquée : les joueurs qui ont le moins de points (plusieurs si égalité)
+def blocked_winners(players):
+    minimum = min(count_points(joueur) for joueur in players)
+    return [joueur for joueur in players if count_points(joueur) == minimum]
 
 def add_domino_to_game(jeu, domino_choisi, joueur, first, need_invert=False):
     if need_invert:
@@ -49,12 +69,14 @@ def arround_player(player, pioche, jeu):
             continue
 
         if index == -1:
-            domino = drawDomino(pioche)
-            if domino is None:
-                print("La pioche est vide. Vous ne pouvez pas piocher.")
-                return
-            player.add_main(domino)
-            arround_player(player, pioche, jeu)
+            if not can_draw(player, jeu, pioche):
+                print("Vous ne pouvez piocher que si vous ne pouvez pas jouer.")
+                continue
+            player.add_main(drawDomino(pioche))
+            if can_play(player, jeu, pioche):
+                arround_player(player, pioche, jeu)
+            else:
+                print("La pioche est vide, vous passez votre tour.")
             return
         if 0 <= index < len(player.get_main()):
             break
@@ -91,25 +113,30 @@ def arround_player(player, pioche, jeu):
 
 def play_game(players, pioche):
     win = False
+    winner = None
     jeu = []
 
     while not win:
         for joueur in players:
+            if is_blocked(players, jeu, pioche):
+                gagnants = blocked_winners(players)
+                numeros = ", ".join(str(j.get_number()) for j in gagnants)
+                print("Partie bloquée. Gagnant(s) avec le moins de points : joueur " + numeros)
+                if len(gagnants) == 1:
+                    winner = gagnants[0]
+                win = True
+                break
             if(can_play(joueur, jeu, pioche)):
                 print("C'est au tour du joueur " + str(joueur.get_number()) + " de jouer.")
                 # Logique de jeu pour le joueur actuel
                 arround_player(joueur, pioche, jeu)
             else:
-                print(f"Le joueur {joueur.get_number()} ne peut plus jouer.")
-                autre_joueur = next(j for j in players if j is not joueur)
-                winner = autre_joueur
-                win = True
-                break
+                print("Le joueur " + str(joueur.get_number()) + " passe son tour.")
             if len(joueur.get_main()) == 0:
                 print("Le joueur " + str(joueur.get_number()) + " a gagné !")
                 win = True
                 winner = joueur
                 break
 
-        if win:
+        if win and winner is not None:
             endGame.endGame(players, winner)
