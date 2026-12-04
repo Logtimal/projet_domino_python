@@ -27,21 +27,21 @@ def prepareMainJoueur():
 def prepareGame():
     joueurs, piocheGlob = prepareMainJoueur()
     if (joueurs[0].pieceForte.__lt__(joueurs[1].pieceForte)) :
-        joueurs[1].set_ordre(1)
-        joueurs[0].set_ordre(2)
+        joueurs[1].set_ordre(0)
+        joueurs[0].set_ordre(1)
 
     elif (joueurs[0].pieceForte.__gt__(joueurs[1].pieceForte)) :
-        joueurs[0].set_ordre(1)
-        joueurs[1].set_ordre(2)
+        joueurs[0].set_ordre(0)
+        joueurs[1].set_ordre(1)
 
     else :
         if (joueurs[0].pieceFaible.__lt__(joueurs[1].pieceFaible)) :
-            joueurs[0].set_ordre(1)
-            joueurs[1].set_ordre(2)
+            joueurs[0].set_ordre(0)
+            joueurs[1].set_ordre(1)
 
         elif (joueurs[0].pieceFaible.__gt__(joueurs[1].pieceFaible)) :
-            joueurs[1].set_ordre(1)
-            joueurs[0].set_ordre(2)
+            joueurs[1].set_ordre(0)
+            joueurs[0].set_ordre(1)
         
     return joueurs, piocheGlob
         
